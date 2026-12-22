@@ -1,0 +1,240 @@
+/* Sixth pass: a compact desktop sheet plus one explicit control palette.
+   This layer does not change inference, media sizing, or data semantics. */
+:root,
+html[data-theme="day"]{
+  color-scheme:light;
+  --r6-native-scheme:light;
+  --r6-control:#fbfaf1;
+  --r6-control-raised:#fffdf5;
+  --r6-control-hover:#eaf0df;
+  --r6-control-ink:#233b2a;
+  --r6-control-placeholder:#586b54;
+  --r6-control-disabled:#5e6c5a;
+  --r6-control-disabled-fill:#eaece1;
+  --r6-control-border:#a8b6a0;
+  --r6-control-border-hover:#73896e;
+  --r6-focus:#3f7348;
+  --r6-control-selected:#d9e6ce;
+  --r6-control-selected-ink:#203d28;
+  --r6-scrollbar:#8fa38a;
+  --r6-scrollbar-track:#e8eade;
+  --r6-switch-off:#dce4d7;
+  --r6-switch-knob:#fdfbf2;
+  --r6-switch-on:#426e45;
+  --r6-switch-on-knob:#fffdf4;
+  --r6-switch-disabled:#ccd5c8;
+  --r6-switch-disabled-knob:#768875;
+  --r6-popover:#f9f8ed;
+  --r6-popover-ink:#203c29;
+  --r6-popover-shadow:0 10px 24px #2d40252b;
+  --r6-ui-duration:165ms;
+  --r6-sheet-gutter:clamp(25px,2.5vw,48px);
+  --r6-column-gap:18px;
+  --input:var(--r6-control);
+  --disabled:var(--r6-control-disabled);
+  --disabled-bg:var(--r6-control-disabled-fill);
+}
+html[data-theme="night"]{
+  color-scheme:dark;
+  --r6-native-scheme:dark;
+  --r6-control:#1b3428;
+  --r6-control-raised:#203b2e;
+  --r6-control-hover:#294b37;
+  --r6-control-ink:#f1f3e8;
+  --r6-control-placeholder:#aabca8;
+  --r6-control-disabled:#aabca8;
+  --r6-control-disabled-fill:#20372c;
+  --r6-control-border:#66816b;
+  --r6-control-border-hover:#99b28b;
+  --r6-focus:#c4e49b;
+  --r6-control-selected:#9abf78;
+  --r6-control-selected-ink:#152c1d;
+  --r6-scrollbar:#69896a;
+  --r6-scrollbar-track:#1d382a;
+  --r6-switch-off:#344d40;
+  --r6-switch-knob:#dce8d5;
+  --r6-switch-on:#a5c983;
+  --r6-switch-on-knob:#173527;
+  --r6-switch-disabled:#365044;
+  --r6-switch-disabled-knob:#8fa296;
+  --r6-popover:#20382b;
+  --r6-popover-ink:#f1f3e8;
+  --r6-popover-shadow:0 12px 28px #06160db0;
+  --input:var(--r6-control);
+  --disabled:var(--r6-control-disabled);
+  --disabled-bg:var(--r6-control-disabled-fill);
+}
+
+/* Keep an identifiable greenhouse only at the periphery; controls and figures
+   sit over a consistently readable surface rather than repeated foliage. */
+body::before{background-image:radial-gradient(ellipse at 53% 42%,rgba(248,246,234,.975) 0%,rgba(248,246,234,.955) 62%,rgba(245,244,231,.82) 100%),linear-gradient(160deg,rgba(253,250,238,.5),rgba(213,224,201,.18)),url('/assets/greenhouse-day-v2.jpg')}
+body::after{background-image:linear-gradient(96deg,rgba(8,29,20,.93),rgba(14,34,24,.89) 45%,rgba(14,36,26,.9) 73%,rgba(16,37,25,.8)),radial-gradient(ellipse at 91% 9%,rgba(164,131,62,.09),transparent 50%),url('/assets/greenhouse-night.jpg')}
+main::before{opacity:.045}html[data-theme="night"] main::before{opacity:.075}
+
+/* Native input widgets stay native. The scheme and explicit solid popup
+   surfaces are declared together, so night select menus cannot inherit an
+   almost-white foreground over an unthemed white option list. */
+body,input,select,textarea,button,option,optgroup{color-scheme:var(--r6-native-scheme)}
+html{accent-color:var(--accent);scrollbar-color:var(--r6-scrollbar) var(--r6-scrollbar-track);scrollbar-width:thin}
+input,select,textarea{accent-color:var(--accent)}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='button']):not([type='submit']),select,textarea{
+  background-color:var(--r6-control);color:var(--r6-control-ink);border-color:var(--r6-control-border);box-shadow:none;
+  caret-color:var(--r6-control-ink);font-family:var(--body-font);
+  transition:background-color var(--r6-ui-duration) ease,border-color var(--r6-ui-duration) ease,color var(--r6-ui-duration) ease,box-shadow var(--r6-ui-duration) ease;
+}
+select{
+  appearance:auto;-webkit-appearance:auto;cursor:pointer;
+  /* Browser/OS supplied disclosure arrow, navigation, type-ahead and selection. */
+  padding-inline:8px 5px;
+}
+select option,select optgroup,datalist option{
+  color:var(--r6-control-ink);background-color:var(--r6-control-raised);font-family:var(--body-font);
+}
+select option:checked,select option:hover,datalist option:checked{
+  color:var(--r6-control-selected-ink);background-color:var(--r6-control-selected);
+}
+select option[disabled],select optgroup[disabled],select optgroup[disabled]>option{
+  color:var(--r6-control-disabled);background-color:var(--r6-control-disabled-fill);
+}
+input::placeholder,textarea::placeholder{color:var(--r6-control-placeholder);opacity:1}
+select:disabled,textarea:disabled,input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):disabled{
+  background-color:var(--r6-control-disabled-fill);color:var(--r6-control-disabled);border-color:var(--r6-control-border);opacity:1;cursor:not-allowed;
+}
+input:read-only:not(:disabled):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),textarea:read-only:not(:disabled){color:var(--r6-control-ink)}
+input[type='number'],input[type='date'],input[type='time'],input[type='datetime-local'],input[type='month'],input[type='week']{
+  color-scheme:var(--r6-native-scheme);font-variant-numeric:tabular-nums;
+  /* Keep native spin/picker affordances — the theme is inherited by Chromium. */
+}
+input:is([type='date'],[type='time'],[type='datetime-local'],[type='month'],[type='week'])::-webkit-calendar-picker-indicator{opacity:.86;cursor:pointer}
+input:is([type='date'],[type='time'],[type='datetime-local'],[type='month'],[type='week']):disabled::-webkit-calendar-picker-indicator{opacity:.54;cursor:not-allowed}
+input[type='number']::-webkit-inner-spin-button,input[type='number']::-webkit-outer-spin-button{opacity:1}
+input[type='file']:not(.dropzone input){color:var(--r6-control-ink);background:var(--r6-control);border:1px solid var(--r6-control-border);border-radius:4px;max-width:100%;padding:4px;line-height:1.4;min-width:0}
+input[type='file']::file-selector-button{font:inherit;color:var(--r6-control-selected-ink);background:var(--r6-control-selected);border:1px solid var(--r6-control-border);border-radius:3px;padding:5px 8px;margin-inline-end:8px;cursor:pointer}
+input[type='file']:disabled::file-selector-button{color:var(--r6-control-disabled);background:var(--r6-control-disabled-fill);cursor:not-allowed}
+input[type='range']{color:var(--r6-control-ink);accent-color:var(--accent);background:transparent}
+input[type='range']:disabled{cursor:not-allowed;opacity:.65}
+button,.button,summary,select,input:not([type='radio']):not([type='checkbox']),textarea{
+  -webkit-tap-highlight-color:transparent;
+}
+button:not(:disabled),summary{transition:color var(--r6-ui-duration) ease,background-color var(--r6-ui-duration) ease,border-color var(--r6-ui-duration) ease,box-shadow var(--r6-ui-duration) ease}
+select:not(:disabled):hover,input:not(:disabled):not([type='file']):not([type='checkbox']):not([type='radio']):not([type='range']):hover,textarea:not(:disabled):hover{border-color:var(--r6-control-border-hover)}
+button:disabled,.button:disabled,.button.primary:disabled,.button.secondary:disabled{color:var(--r6-control-disabled);background-color:var(--r6-control-disabled-fill);border-color:var(--r6-control-border);opacity:1;box-shadow:none;cursor:not-allowed}
+.text-button:disabled,.quiet-link:disabled,.fruit-select:disabled{color:var(--r6-control-disabled);background-color:transparent;border-color:transparent;cursor:not-allowed}
+.button.secondary:not(:disabled){color:var(--r6-control-ink);background:var(--r6-control);border-color:var(--r6-control-border)}
+.button.secondary:not(:disabled):hover{background-color:var(--r6-control-hover);border-color:var(--r6-control-border-hover)}
+.button.primary:not(:disabled){color:var(--button-text);background-color:var(--button);box-shadow:none}
+.button.primary:not(:disabled):hover{background-color:var(--button-hover)}
+button:not(:disabled):focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible,.dropzone:focus-within{
+  outline:2px solid var(--r6-focus);outline-offset:2px;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not(:disabled):focus,select:not(:disabled):focus,textarea:not(:disabled):focus{border-color:var(--r6-focus)}
+::selection{color:var(--r6-control-selected-ink);background:var(--r6-control-selected)}
+
+/* Uniform enabled/off/disabled switches; checked state is unambiguous by
+   position and contrast, not a green-only signal. */
+.toggle input[type='checkbox']{
+  color-scheme:var(--r6-native-scheme);width:34px;height:19px;background:var(--r6-switch-off);border:1px solid var(--r6-control-border);border-radius:20px;
+  transition:background-color var(--r6-ui-duration) ease,border-color var(--r6-ui-duration) ease;cursor:pointer;
+}
+.toggle input[type='checkbox']::after{width:13px;height:13px;left:2px;top:2px;background:var(--r6-switch-knob);box-shadow:0 1px 2px #2039273a;transition:transform var(--r6-ui-duration) cubic-bezier(.22,.75,.25,1),background-color var(--r6-ui-duration) ease}
+.toggle input[type='checkbox']:checked{background:var(--r6-switch-on);border-color:var(--r6-switch-on)}
+.toggle input[type='checkbox']:checked::after{transform:translateX(15px);background:var(--r6-switch-on-knob)}
+.toggle:has(input[type='checkbox']:disabled){color:var(--r6-control-disabled);cursor:not-allowed}
+.toggle input[type='checkbox']:disabled,.display-options .toggle input[type='checkbox']:disabled{background:var(--r6-switch-disabled);border-color:var(--r6-control-border);opacity:1;cursor:not-allowed}
+.toggle input[type='checkbox']:disabled::after,.display-options .toggle input[type='checkbox']:disabled::after{background:var(--r6-switch-disabled-knob);box-shadow:none}
+.toggle input[type='checkbox']:disabled:checked::after,.display-options .toggle input[type='checkbox']:disabled:checked::after{transform:translateX(15px)}
+.toggle input[type='checkbox']:focus-visible{outline-offset:3px}
+
+/* The same tokens serve overflow rails and any native/application popovers;
+   native title tooltips retain system accessibility and browser rendering. */
+*{scrollbar-color:var(--r6-scrollbar) var(--r6-scrollbar-track)}
+:is(.table-wrap,.frame-strip,.review-queue,.review-frame-list,.model-info,.advanced-controls-body){scrollbar-color:var(--r6-scrollbar) var(--r6-scrollbar-track);scrollbar-width:thin}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--r6-scrollbar-track)}
+::-webkit-scrollbar-thumb{background:var(--r6-scrollbar);border:2px solid var(--r6-scrollbar-track);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--r6-control-border-hover)}
+::-webkit-scrollbar-corner{background:var(--r6-scrollbar-track)}
+[popover],dialog,[role='tooltip'],.tooltip,.chart-tooltip,.sample-tooltip{
+  color-scheme:var(--r6-native-scheme);color:var(--r6-popover-ink);background:var(--r6-popover);border:1px solid var(--r6-control-border);border-radius:5px;box-shadow:var(--r6-popover-shadow);
+}
+dialog::backdrop{background:rgba(12,26,17,.5)}
+.advanced-controls[open]>summary,.rtsp-disclosure[open]>summary{color:var(--heading)}
+.archive-details>summary,.maturity-guide-details>summary,.scope-note>summary,.result-summary>summary,.result-notes>summary{color:var(--accent-strong)}
+
+/* Desktop rhythm: all three columns begin together, and the optical work
+   area shares an uninterrupted grid line with its keyframe rail. */
+@media(min-width:1081px){
+ .topbar,main{width:min(1680px,calc(100% - 2 * var(--r6-sheet-gutter)));margin-inline:auto}
+ .topbar{min-height:72px;padding-block:9px 8px;gap:14px}
+ .brand{gap:10px}.brand-mark{width:44px}.brand-wordmark{gap:4px}
+ .brand h1{font-size:clamp(26px,1.75vw,34px);line-height:1.14}.brand small{font-size:10px;line-height:1.3;letter-spacing:.12em}
+ .nav-inner{gap:clamp(14px,1.45vw,27px)}.nav-inner button{min-height:36px;padding-block:6px;font-size:clamp(15px,1.02vw,19px)}
+ .theme-switch{border-color:var(--r6-control-border);background:var(--r6-control);padding:3px;gap:3px}
+ .theme-switch button{font-size:13px;min-height:30px;padding-inline:7px}
+ .theme-switch button[aria-pressed='false']{color:var(--muted)}
+ .theme-switch button[aria-pressed='true']{background:var(--button);color:var(--button-text);box-shadow:none}
+ main,main[data-dashboard-current='analysis']{padding-top:12px;padding-bottom:18px}
+ .workspace{display:grid;grid-template-columns:minmax(0,16fr) minmax(0,60fr) minmax(0,24fr);column-gap:var(--r6-column-gap);row-gap:19px;align-items:start}
+ .workspace>.input-panel{padding-right:12px;padding-bottom:7px}.workspace>.observation-panel{padding-left:12px;padding-bottom:6px}
+ .panel-heading,.review-heading{min-height:45px;margin-bottom:9px}
+ .workspace .panel-heading h2,.workspace .review-heading h2{font-size:clamp(22px,1.34vw,26px);line-height:1.2}
+ .workspace .section-kicker{font-size:11px;line-height:1.25;margin-bottom:3px}
+ .observation-panel:has(>#fruit-inspector[hidden])>.observation-block>.result-heading{min-height:45px;padding-bottom:0;margin-bottom:0;align-items:end}
+ .input-panel .run-mode-control{margin-bottom:9px;gap:4px}
+ .input-panel .mode-options button{min-height:31px;padding:4px 6px}
+ .input-panel .dropzone{min-height:65px;padding:9px 9px;gap:4px 8px}
+ .input-panel .source-info{margin-top:7px;padding-top:5px;gap:4px}
+ .input-panel .rtsp-disclosure{margin-top:9px;padding:7px 0}
+ .input-panel .run-actions{margin-top:10px}
+ .input-panel .run-actions .primary{min-height:39px}
+ .analysis-action-note{margin-top:4px;line-height:1.45}
+ .input-panel .display-options{margin-top:11px;padding-top:9px;gap:2px}
+ .input-panel .control-heading h3{font-size:17px;margin-bottom:2px}
+ .input-panel .option-toggle{min-height:29px}
+ .input-panel .advanced-controls{margin-top:12px}
+ .advanced-controls>summary{min-height:35px;padding:8px 0}
+ .advanced-controls-body{gap:9px;padding-bottom:9px}
+ .advanced-controls-body input,.advanced-controls-body select{min-width:0}
+ .observation-panel .result-block{gap:7px;padding-bottom:11px}
+ .observation-panel .result-block+.result-block{padding-top:10px}
+ .observation-panel .result-heading h2{font-size:clamp(19px,1.18vw,23px)}
+ .observation-panel .stats-display{gap:12px}
+ .observation-panel .stats-legend{gap:5px}
+ .observation-panel .stats-note-row{gap:4px 8px}
+ .confidence-summary{gap:3px 7px;padding-top:6px}
+ .observation-panel .brief-results{gap:7px}
+ .brief-secondary-grid{gap:7px 10px}
+ .brief-primary{padding-bottom:7px}
+ .frame-strip-heading,.frame-strip-heading:has(+ .frame-strip[hidden]){padding-block:6px 4px}
+ .frame-strip{padding-block:1px 5px;gap:7px}
+ .frame-button{flex-basis:clamp(78px,calc((100% - 42px)/7),116px);gap:3px;padding:2px}
+ .frame-button:hover:not(.selected){transform:none}
+ .frame-time{font-size:12px}
+ .module-view{row-gap:15px}
+ .module-mast{min-height:63px;padding-bottom:7px}
+}
+@media(min-width:1081px) and (max-width:1599px){
+ :root{--r6-column-gap:13px}
+ .topbar{min-height:66px;padding-block:7px;gap:10px}
+ .brand-mark{width:40px}.brand h1{font-size:clamp(22px,1.79vw,28px)}.brand small{font-size:9px}
+ .theme-switch button{min-height:28px;font-size:12px;padding-inline:6px}
+ main,main[data-dashboard-current='analysis']{padding-top:10px}
+ .workspace{row-gap:16px}
+ .workspace>.input-panel{padding-right:9px}.workspace>.observation-panel{padding-left:9px}
+ .workspace .panel-heading h2,.workspace .review-heading h2{font-size:22px}
+ .panel-heading,.review-heading{min-height:42px;margin-bottom:7px}
+ .observation-panel:has(>#fruit-inspector[hidden])>.observation-block>.result-heading{min-height:42px}
+ .input-panel .dropzone{min-height:57px;padding:7px 6px}
+ .input-panel .run-actions .primary{min-height:35px}
+ .input-panel .option-toggle{min-height:26px}
+ .input-panel .advanced-controls{margin-top:10px}
+ .observation-panel .result-block{gap:6px;padding-bottom:9px}.observation-panel .result-block+.result-block{padding-top:9px}
+ .observation-panel .result-heading h2{font-size:19px}.observation-panel .stats-display{gap:8px}
+ .brief-secondary-grid{gap:6px 8px}.observation-panel .brief-results{gap:5px}
+ .frame-button{flex-basis:clamp(72px,calc((100% - 42px)/7),106px)}
+ .module-view{row-gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{--r6-ui-duration:0ms}
+ button,select,input,textarea,summary,.toggle input[type='checkbox'],.toggle input[type='checkbox']::after{transition:none!important}
+}

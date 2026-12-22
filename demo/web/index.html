@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="草莓植物工厂产量预测系统 — 果实识别、产量估算与生长预测。">
+  <title>草莓植物工厂产量预测系统</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('strawberry-theme')==='night'?'night':'day'}catch(e){}</script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/round3.css">
+  <link rel="stylesheet" href="/motion.css">
+  <link rel="stylesheet" href="/round4.css">
+  <link rel="stylesheet" href="/product.css">
+  <link rel="stylesheet" href="/round5.css">
+  <link rel="stylesheet" href="/media.css">
+  <link rel="stylesheet" href="/round6.css">
+  <link rel="stylesheet" href="/review6.css">
+  <link rel="stylesheet" href="/analytics6.css">
+  <link rel="stylesheet" href="/pc.css">
+  <link rel="stylesheet" href="/v7.css">
+  <link rel="stylesheet" href="/counts.css">
+  <script src="/app.js" defer></script>
+  <script src="/pc.js" defer></script>
+  <script src="/report.js" defer></script>
+  <script src="/motion.js" defer></script>
+  <script src="/counts.js" defer></script>
+  <script src="/v7.js" defer></script>
+  <script src="/v7-work.js" defer></script>
+</head>
+<body>
+  <!-- The preview filter is display-only; it is never applied to model inputs or exported frames. -->
+  <svg class="optical-filter-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <filter id="preview-pink-balance" x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceGraphic"><feFuncR id="balance-full-r" type="linear" slope="0.88"/><feFuncG id="balance-full-g" type="linear" slope="1.18"/><feFuncB id="balance-full-b" type="linear" slope="0.92"/></feComponentTransfer></filter>
+    <!-- One SourceGraphic, one rendering clock. The left and right halves
+         come from the identical media frame, never independently decoded. -->
+    <filter id="preview-pink-compare" x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+      <feComponentTransfer in="SourceGraphic" result="corrected"><feFuncR id="balance-compare-r" type="linear" slope="0.88"/><feFuncG id="balance-compare-g" type="linear" slope="1.18"/><feFuncB id="balance-compare-b" type="linear" slope="0.92"/></feComponentTransfer>
+      <feFlood id="balance-split-mask" x="50%" y="0" width="50%" height="100%" flood-color="white" result="right-mask"/>
+      <feComposite in="SourceGraphic" in2="right-mask" operator="out" result="raw-left"/><feComposite in="corrected" in2="right-mask" operator="in" result="corrected-right"/><feMerge><feMergeNode in="raw-left"/><feMergeNode in="corrected-right"/></feMerge>
+    </filter>
+  </defs></svg>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="草莓植物工厂产量预测系统首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none">
+        <path d="M32 28C17 19 8 31 13 46c4 11 14 18 23 24 10-6 23-17 24-28 2-14-9-23-24-15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 28C33 9 49 4 66 5c-3 15-13 25-29 24M31 25C20 24 11 16 9 8c13 1 22 6 22 17" fill="currentColor" fill-opacity=".11" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M36 31C43 20 51 11 61 8M31 25 15 13M6 42C14 41 25 51 32 48s12-18 21-17l12 1" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+        <path d="M26 33v3m-5 8 1 2m28-7-1 3m-8 10-1 3m-10 5 1 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5 39l5 3-5 3M61 27l5 5-5 4" stroke="var(--gold)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="48" r="2.3" fill="var(--gold)"/><circle cx="53" cy="31" r="2.3" fill="var(--gold)"/>
+      </svg></span>
+      <span class="brand-wordmark"><h1 id="page-title">草莓植物工厂产量预测系统</h1><small lang="en">STRAWBERRY PRODUCTION FORECAST SYSTEM</small></span>
+    </a>
+    <nav class="research-nav" aria-label="核心功能导航"><div class="nav-inner">
+      <button type="button" data-dashboard-view="analysis" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="m10 9 5 3-5 3V9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>果实识别</button>
+      <button type="button" data-dashboard-view="yield" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 20h18M5.5 20v-7h3v7m2.8 0V9h3v11m2.8 0V4h3v16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>产量估算</button>
+      <button type="button" data-dashboard-view="prediction" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 20h18M5 16l5-5 4 2 5-8m-4 2 4-2 2 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>生长预测</button>
+    </div><span id="dashboard-nav-status" class="nav-status" role="status" hidden></span></nav>
+    <div class="theme-switch" role="group" aria-label="页面主题">
+      <button data-theme-choice="day" type="button" aria-pressed="true" title="日间模式"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>日间</span></button>
+      <button data-theme-choice="night" type="button" aria-pressed="false" title="夜间模式"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 15.2A9 9 0 0 1 8.8 3.2 9 9 0 1 0 20.8 15.2Z" stroke="currentColor" stroke-width="1.55"/><path d="M18 2v4m-2-2h4M21 8v2m-1-1h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span>夜间</span></button>
+    </div>
+  </header>
+  <main aria-labelledby="page-title" data-dashboard-current="analysis" data-dashboard-view="analysis">
+    <div id="service-message" class="notice" role="status" aria-live="polite">正在连接本地服务…</div>
+    <div class="workspace" data-dashboard-section="analysis">
+      <section class="input-panel panel" aria-labelledby="input-title">
+        <div class="panel-heading"><span class="section-kicker">01 · SOURCE</span><h2 id="input-title" class="leaf-heading">影像输入</h2></div>
+
+        <label class="dropzone" id="dropzone" for="file-input">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m15 11-3 3 3 3m-3-3h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>导入视频或图片</strong><span>MP4 · 图片 · 拖放</span>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/bmp,video/*" aria-label="打开本地图片或视频">
+        </label>
+        <div class="source-info" id="source-info" hidden><strong id="source-name"></strong><span id="source-detail"></span></div>
+
+        <details class="rtsp-input rtsp-disclosure"><summary><strong>RTSP 视频流</strong><span id="rtsp-status" class="field-note" role="status">尚未接入</span></summary><div class="rtsp-fields"><small>连接设置</small><label for="rtsp-url">授权视频流地址</label><input type="url" id="rtsp-url" autocomplete="off" spellcheck="false" placeholder="rtsp://…"><div class="rtsp-actions"><button class="button secondary" type="button" id="rtsp-connect">接入视频流</button><button class="button secondary" type="button" id="rtsp-disconnect" disabled>断开</button></div><button id="rtsp-play" class="quiet-link" type="button" disabled>暂停预览</button></div></details>
+        <div id="pc-mode" hidden>
+          <label>分析方式<select id="pc-kind"><option value="sample">快速预览</option><option value="full">完整巡检 · 推荐</option></select></label>
+          <label id="pc-day-label" hidden>巡检日期（可选）<input type="date" id="pc-day"></label>
+        </div>
+        <div class="run-actions"><button id="analyze" class="button primary" type="button" disabled>开始分析</button><button id="cancel" class="button secondary" type="button" disabled>取消</button></div>
+        <div id="pc-status" role="status" hidden></div>
+        <button type="button" id="pc-review-link" class="quiet-link" hidden>巡检复核 ↘</button>
+        <div class="progress-area legacy-progress"><div class="progress-label"><span id="progress-text" role="status" aria-live="polite">请打开影像</span><span id="progress-count"></span></div><progress id="progress" max="1" value="0" aria-label="分析进度"></progress></div>
+        <small id="analysis-action-note" class="analysis-action-note" role="status">请先载入影像并确认模型状态。</small>
+
+        <section class="display-options" aria-labelledby="display-title"><div class="control-heading"><h3 id="display-title" class="leaf-heading">结果显示</h3></div>
+          <div id="layer-choices" aria-label="识别图层" role="group">
+            <button type="button" data-layer="raw">原始画面</button><button type="button" data-layer="box">检测框</button>
+            <button type="button" data-layer="mask" aria-pressed="true">实例分割</button><button type="button" data-layer="both">框与分割</button>
+          </div>
+          <label class="toggle option-toggle legacy-layer"><span>检测框</span><input id="show-box" type="checkbox"></label>
+          <label class="toggle option-toggle legacy-layer"><span>分割掩膜</span><input id="show-mask" type="checkbox" checked></label>
+          <label class="toggle option-toggle"><span>置信度</span><input id="show-confidence" type="checkbox"></label>
+          <label class="toggle option-toggle" id="ids-toggle" hidden><span>追踪编号</span><input id="show-track-ids" type="checkbox" checked></label></section>
+        <details class="advanced-controls"><summary><span>高级设置</span><small>样例 · 取帧 · 模型</small></summary>
+          <div class="advanced-controls-body">
+        <div class="run-mode-control"><span class="field-label mode-field-label">运行模式</span>
+          <div class="mode-options" role="group" aria-label="运行模式"><button type="button" data-run-mode="demo" aria-pressed="false" title="仅回放经团队确认的检测档案">演示模式</button><button type="button" data-run-mode="real" aria-pressed="true">真实运行</button></div>
+          <span id="mode-summary" class="mode-summary" role="status">真实运行 · 读取本机模型能力</span>
+        </div>
+        <div id="pc-source" hidden>
+          <button id="pc-sample" type="button" class="quiet-link">载入完整巡检样片</button>
+          <span id="pc-origin"></span>
+        </div>
+            <div class="sample-picker" id="sample-picker" hidden><label for="sample-select">项目样例</label><select id="sample-select"></select><button id="load-sample" class="button secondary" type="button">载入</button></div>
+            <details class="archive-details"><summary><span id="archive-provenance" class="archive-provenance" aria-live="polite">检测记录待核对</span></summary><small id="archive-explanation">仅回放经团队确认且可追溯的草莓检测记录。</small></details>
+            <fieldset id="video-options" hidden>
+              <legend>取帧设置</legend>
+              <div class="parameter-grid"><label for="interval">间隔（秒）<input id="interval" type="number" value="5" min="0.1" max="3600" step="0.1"></label><label for="max-frames">最多帧数<input id="max-frames" type="number" value="12" min="1" max="60" step="1"></label></div>
+              <p class="sampling-plan" id="sampling-plan"></p>
+            </fieldset>
+            <div class="advanced-preview-settings"><label class="toggle option-toggle master-toggle" title="全局识别叠加"><span>开启结果叠加</span><input id="show-overlay" type="checkbox" checked></label><div class="balance-adjust"><label for="balance-strength"><span>白平衡预设强度</span><output id="balance-strength-value" for="balance-strength">65%</output></label><input id="balance-strength" type="range" min="0" max="100" step="5" value="65" aria-label="显示白平衡预设强度"><small>粉红补光视觉校色 · 固定 RGB 增益，非相机标定。原图、推理及导出均不改变。</small></div></div>
+            <div class="service-local"><span>识别服务：<strong id="dash-service">正在连接</strong></span><details class="model-info">
+              <summary><span>模型接口详情</span><span id="model-status" class="model-status">连接中…</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4"/></svg></summary>
+              <div class="model-body"><strong id="adapter-name">连接中…</strong><p id="adapter-description">正在读取服务能力</p><section class="capabilities" aria-label="当前服务能力" id="capabilities"></section><p id="service-diagnostics" class="diagnostics" hidden></p><span class="local-label">仅本机运行</span></div>
+            </details></div>
+            <div class="frame-meta"><span><small>当前素材</small><strong id="dash-source">尚未载入影像</strong></span><span><small>采样记录</small><strong id="dash-frames">待分析</strong></span></div>
+          </div>
+        </details>
+      </section>
+      <section class="review-panel panel" aria-labelledby="review-title">
+        <div class="review-heading"><div><span class="section-kicker">02 · FIELD OF VIEW</span><h2 id="review-title">果实识别观察窗</h2><p id="frame-caption">等待影像</p></div><div class="viewer-readouts"><button id="focus-mode" class="v7-link" type="button" aria-pressed="false">专注展示</button><button id="fullscreen" type="button" aria-label="浏览器全屏" title="全屏显示"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button><span class="session-indicator"><i></i><strong id="dash-session-status">待开始观测</strong></span><span id="model-phase" class="model-phase" role="status">模型状态读取中</span></div></div>
+        <div id="inspection-line" hidden>
+          <strong id="inspection-stage"></strong><span id="inspection-unique"></span><span id="inspection-visible"></span>
+        </div>
+        <div class="viewer" id="viewer" role="group" aria-label="影像观察画面">
+          <img id="media-backdrop" class="media-backdrop" aria-hidden="true" alt="" hidden>
+          <div id="empty-state" class="empty-state">
+            <img class="study-image" src="/assets/greenhouse-strawberries.jpg" alt="温室中不同成熟阶段的草莓果实示意" fetchpriority="high">
+            <div class="study-copy"><strong>果实识别</strong><p>选择演示模式或导入本地影像，开始观测。</p><span class="study-credit">温室示意图 · 生成图 · 非推理结果</span></div>
+          </div>
+          <img id="source-image" alt="所选输入图片" hidden>
+          <video id="source-video" controls muted playsinline preload="metadata" hidden aria-label="所选输入视频"></video>
+          <canvas id="result-base" hidden aria-hidden="true"></canvas>
+          <span id="fruit-tip" hidden></span>
+          <canvas id="result-canvas" hidden tabindex="0" aria-label="当前帧及推理叠加结果；有果实检测时，点击果实或使用方向键查看单果详情"></canvas>
+          <div id="balance-compare-chrome" class="balance-compare-chrome" hidden aria-hidden="true"><span class="balance-raw-label">原始画面</span><span class="balance-corrected-label">白平衡预览</span><div id="balance-divider" class="balance-divider"><span id="balance-divider-handle" class="balance-divider-handle" title="拖动分割线比较同一画面">‹ ›</span></div></div>
+          <span id="viewer-loading" class="viewer-loading" hidden role="status"></span>
+        </div>
+        <div class="viewer-footer"><span id="viewer-note">载入真实影像后即可观察。</span><div id="color-view-controls" class="color-view-controls" role="group" aria-label="影像颜色查看方式"><button id="color-mode-original" class="color-mode" type="button" aria-pressed="true" title="显示未经校色的影像" disabled>原图</button><button id="color-mode-balanced" class="color-mode" type="button" aria-pressed="false" title="固定通道增益，仅显示端校色" disabled>白平衡</button><button id="color-mode-compare" class="color-mode" type="button" aria-pressed="false" title="同一媒体的原图与校正画面分屏比较" disabled>对比</button><span id="balance-display-label" class="balance-display-label" hidden>仅显示校色</span><label id="balance-split-control" class="balance-split-control" hidden><span class="sr-only">原图与白平衡分割位置</span><input type="range" id="balance-split" min="5" max="95" step="1" value="50" aria-label="原图与白平衡分割位置" title="调整分割位置"></label></div><div id="image-tools" class="image-tools" hidden role="group" aria-label="图片查看控制"><button id="image-zoom-out" class="text-button" type="button" aria-label="缩小图片" title="缩小图片">−</button><output id="image-zoom-value" aria-live="polite">100%</output><button id="image-zoom-in" class="text-button" type="button" aria-label="放大图片" title="放大图片">＋</button><button id="image-zoom-reset" class="text-button" type="button" title="还原至完整图片">适应画面</button></div><div class="preview-actions"><button id="fruit-review-quick" class="text-button review-quick-button" type="button" disabled>结果复核</button><button id="show-source" class="text-button" type="button" disabled>原始影像</button></div></div>
+        <div class="work-session" aria-label="运行状态与采样时间轴">
+        <div class="v7-run"><span id="run-summary" role="status"></span><button type="button" id="v7-retry" class="v7-link" hidden>重试</button><button type="button" class="v7-link" id="play-results" hidden>回放关键帧</button></div>
+        <details id="run-details"><summary>运行详情</summary><div class="run-readout" aria-label="当前运行信息"><div><small>当前模型</small><strong id="viewer-adapter-name">待读取</strong></div><div><small>本帧结果</small><strong id="viewer-frame-result">尚未分析</strong></div><div><small>服务耗时 / 实测处理率</small><strong id="viewer-inference-time">暂无实测</strong><span class="run-throughput"><strong id="inference-fps">未实测</strong> <span>FPS · 含采样与服务</span></span></div></div>
+        <div class="processing-lanes" aria-label="不同识别环节实际状态"><div class="processing-lane"><span class="lane-name">码牌</span><span>候选 <b id="pipe-markers">待分析</b></span><span>解码 <b id="pipe-decoded">待分析</b></span><span>身份 <b id="pipe-identity">待核验</b></span></div><div class="processing-lane"><span class="lane-name">果实</span><span>检测 <b id="pipe-detection">待分析</b></span><span>分割 <b id="pipe-segmentation">待分析</b></span><span>成熟度 <b id="pipe-maturity">待分析</b></span></div></div>
+        <div id="run-observations">
+          <div class="confidence-summary"><span>平均检测置信度</span><strong id="stats-mean-confidence">待识别</strong><small id="stats-confidence-basis">仅统计实际返回置信度的实例。</small></div>
+          <div id="count-scope"></div>
+          <div id="selected-measurements"></div>
+          <label class="toggle option-toggle" id="marker-toggle"><span>码牌候选</span><input id="v7-marker" type="checkbox"></label>
+        </div>
+        <div id="timing-list"></div></details>
+        <div class="video-progress-strip" aria-label="视频与算法进度">
+          <div class="video-progress-cell"><span class="progress-kind"><i class="progress-icon playback" aria-hidden="true"></i>视频播放</span><strong id="media-progress-text">— / —</strong><progress id="media-progress" max="1" value="0" aria-label="视频播放进度"></progress></div>
+          <div class="video-progress-cell"><span class="progress-kind"><i class="progress-icon sampling" aria-hidden="true"></i>算法采样</span><strong id="sampling-progress-text">— / — 帧</strong><progress id="sampling-progress" max="1" value="0" aria-label="算法采样进度"></progress></div>
+          <div class="video-progress-cell"><span class="progress-kind"><i class="progress-icon inference" aria-hidden="true"></i>模型推理</span><strong id="inference-progress-text">— / — 帧</strong><progress id="inference-progress" max="1" value="0" aria-label="模型推理进度"></progress></div>
+        </div>
+        <div class="frame-strip-heading"><span>关键帧 · 采样回放</span><small>悬停预览 · 点击定位</small></div><div id="frame-strip" class="frame-strip" aria-label="采样画面（浏览器近似取帧时间）" hidden></div><p class="frame-strip-placeholder">开始分析后，关键帧将在此连续排列。</p><div id="frame-hover-preview" class="frame-hover-preview" hidden aria-hidden="true"><img id="frame-hover-image" alt=""><div><strong id="frame-hover-title"></strong><small id="frame-hover-note"></small></div></div></div>
+      </section>
+      <aside class="observation-panel panel" aria-label="识别、产量和生长结果">
+        <section id="video-results" aria-labelledby="video-title" hidden>
+          <div class="result-heading"><h2 class="leaf-heading" id="video-title">全视频识别结果</h2><small id="video-mode"></small></div>
+          <div id="video-ledger" hidden>
+            <div class="video-lead"><span>去重果实总数</span><div><strong id="video-total"></strong> 颗</div></div>
+            <div id="video-classes"></div>
+            <div id="video-ratio" role="img"></div>
+          </div>
+          <div id="video-preview">
+            <strong id="video-pending">去重数量待统计</strong>
+            <span id="preview-summary"></span>
+            <small id="original-hint">完整巡检需原生 1080p / 30 fps 横屏视频</small>
+            <button type="button" class="button secondary" id="full-action" hidden>开始完整巡检</button>
+          </div>
+          <div id="frame-observation" hidden>
+            <div class="frame-line"><strong id="frame-origin">当前画面</strong><time id="visible-time"></time></div>
+            <div class="frame-quantity"><span id="visible-name">当前可见</span> <strong id="visible-total"></strong> 颗</div>
+            <div id="visible-classes"></div>
+            <small id="frame-clarifier" hidden></small>
+            <button id="observation-queue" class="v7-link" type="button"></button>
+          </div>
+        </section>
+        <section id="fruit-inspector" class="fruit-inspector" role="region" aria-labelledby="fruit-inspector-title" hidden>
+          <header class="fruit-inspector-head"><div><span class="section-kicker">SPECIMEN · 本帧</span><h3 id="fruit-inspector-title">单果详情</h3></div><button id="fruit-inspector-close" type="button" class="text-button" aria-label="关闭单果详情">关闭</button></header>
+          <div id="fruit-inspector-body"></div>
+          <button id="fruit-inspector-review" class="button secondary" type="button">复核此果实</button>
+        </section>
+        <section class="observation-block result-block" aria-labelledby="stats-title">
+          <div class="result-heading"><span class="section-number">01</span><h2 class="leaf-heading" id="stats-title">果实识别统计</h2></div>
+          <div class="stats-display"><div class="stats-total" data-unavailable="true"><small>当前帧</small><strong id="stats-total">待观测</strong><span>颗</span></div><div class="stats-legend"><div><span class="stage-dot green"></span><span>未成熟果</span><strong id="stats-green">待识别</strong></div><div><span class="stage-dot turning"></span><span>转色果</span><strong id="stats-turning">待识别</strong></div><div><span class="stage-dot ripe"></span><span>成熟果</span><strong id="stats-ripe">待识别</strong></div></div></div>
+          <div id="stats-distribution" class="stats-distribution" aria-label="成熟类别占比"><div class="distribution-track" aria-hidden="true"></div></div>
+          <div class="stats-note-row"><span>未确认类别 <strong id="stats-other">—</strong></span><small id="stats-note">等待真实模型结果</small></div>
+          
+
+          <div class="observation-readout" aria-live="polite" aria-atomic="true">
+            <div class="observation-reading"><strong id="observation-value">待观察</strong><span id="observation-label">当前观测</span></div>
+            <span id="observation-note">载入影像后显示真实结果。</span>
+          </div>
+        <details class="result-summary"><summary>本帧字段</summary>
+          <dl class="metrics" aria-label="当前帧摘要">
+            <div><dt>草莓</dt><dd><strong id="metric-count">—</strong><small id="metric-count-note">等待分析</small></dd></div>
+            <div><dt>成熟度</dt><dd><strong id="metric-maturity">—</strong><small id="metric-maturity-note">等待分析</small></dd></div>
+            <div><dt>物理尺寸</dt><dd><strong id="metric-size">—</strong><small id="metric-size-note">等待分析</small></dd></div>
+            <div><dt>码牌候选</dt><dd><strong id="metric-markers">—</strong><small id="metric-marker-note">等待分析</small></dd></div>
+          </dl>
+        </details>
+        </section>
+        <section class="result-block" aria-labelledby="yield-brief-title"><div class="result-heading"><span class="section-number">02</span><h2 class="leaf-heading" id="yield-brief-title">产量估算</h2><button class="quiet-link" type="button" data-view-target="yield" aria-label="打开产量估算">查看 ↗</button></div>
+          <div id="yield-brief" class="brief-results"><div class="brief-line"><span>单株预计重量</span><strong>—</strong></div><div class="brief-line"><span>当前可采收量</span><strong>—</strong></div><div class="brief-line"><span>未来上市量</span><strong>—</strong></div><small>待果重与统计口径校准</small></div>
+        </section>
+        <section class="result-block" aria-labelledby="prediction-brief-title"><div class="result-heading"><span class="section-number">03</span><h2 class="leaf-heading" id="prediction-brief-title">生长预测</h2><button class="quiet-link" type="button" data-view-target="prediction" aria-label="打开生长预测">查看 ↗</button></div>
+          <div id="prediction-brief" class="brief-results"><div class="prediction-blank"><span>7 — 14</span><small>天 · 预测模型待接入</small></div><p>成熟变化与预计上市量尚无预测结果。</p></div>
+<details class="maturity-guide-details"><summary>成熟度类别说明</summary><figure class="maturity-guide" aria-labelledby="guide-title">
+          <figcaption><span class="guide-kicker" id="guide-title">成熟参考</span><small>模型类别示意，非观测结果</small></figcaption>
+          <div class="maturity-list">
+            <div class="maturity-stage stage-green">
+              <svg class="berry-icon" viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="green-berry" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7e9c7"/><stop offset="1" stop-color="#9fb575"/></linearGradient></defs><path d="M24 14C13 8 5 13 6 26c1 11 11 22 18 27 7-5 17-16 18-27 1-13-7-18-18-12Z" fill="url(#green-berry)" stroke="#89996a" stroke-width=".6"/><path d="m24 16-9-8-5 7 10 4-3 6 7-4 7 4-3-6 10-4-5-7-9 8Z" fill="#607f44"/><path d="M24 14c0-6 1-9 3-12" stroke="#52713f" fill="none" stroke-width="2" stroke-linecap="round"/><g stroke="#899257" stroke-width="1.2" stroke-linecap="round"><path d="m13 24 1 2m10-1v2m10-3-1 2m-15 7 1 2m10-2-1 2m-4 7v2"/></g></svg>
+              <span>青果</span><small>未成熟</small>
+            </div>
+            <div class="maturity-stage stage-pink">
+              <svg class="berry-icon" viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="pink-berry" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f6e3c9"/><stop offset=".55" stop-color="#e5a391"/><stop offset="1" stop-color="#c8605e"/></linearGradient></defs><path d="M24 14C13 8 5 13 6 26c1 11 11 22 18 27 7-5 17-16 18-27 1-13-7-18-18-12Z" fill="url(#pink-berry)" stroke="#d3897e" stroke-width=".6"/><path d="m24 16-9-8-5 7 10 4-3 6 7-4 7 4-3-6 10-4-5-7-9 8Z" fill="#527a42"/><path d="M24 14c0-6 1-9 3-12" stroke="#52713f" fill="none" stroke-width="2" stroke-linecap="round"/><g stroke="#995c48" stroke-width="1.2" stroke-linecap="round"><path d="m13 24 1 2m10-1v2m10-3-1 2m-15 7 1 2m10-2-1 2m-4 7v2"/></g></svg>
+              <span>转色果</span><small>半成熟</small>
+            </div>
+            <div class="maturity-stage stage-red">
+              <svg class="berry-icon" viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="red-berry" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ef927b"/><stop offset=".55" stop-color="#c64e49"/><stop offset="1" stop-color="#932c37"/></linearGradient></defs><path d="M24 14C13 8 5 13 6 26c1 11 11 22 18 27 7-5 17-16 18-27 1-13-7-18-18-12Z" fill="url(#red-berry)" stroke="#a4343a" stroke-width=".6"/><path d="m24 16-9-8-5 7 10 4-3 6 7-4 7 4-3-6 10-4-5-7-9 8Z" fill="#527a42"/><path d="M24 14c0-6 1-9 3-12" stroke="#52713f" fill="none" stroke-width="2" stroke-linecap="round"/><g stroke="#ffe3b8" stroke-width="1.2" stroke-linecap="round"><path d="m13 24 1 2m10-1v2m10-3-1 2m-15 7 1 2m10-2-1 2m-4 7v2"/></g></svg>
+              <span>成熟果</span><small>成熟</small>
+            </div>
+          </div>
+        </figure></details>
+        </section>
+        <details class="scope-note"><summary>结果与观测边界</summary><p>仅显示模型实际返回的分割、类别及字段。视频采样不等同实时多目标跟踪；码牌候选不是已确认果实。缺少物理标定、重量回归及生长模型时不作产量或成熟预测。</p></details>
+      </aside>
+<section class="result-panel panel" aria-labelledby="details-title">
+        <header class="review-work-heading"><div><span class="section-kicker">REVIEW · 记录与核对</span><h2 class="leaf-heading" id="details-title">结果复核与导出</h2><p>关键帧、模型记录及人工核对 · 保留可追溯原始结果</p></div>
+          <div class="export-bar" aria-label="结果导出"><div><button id="export-csv" class="button secondary" type="button" disabled>导出 CSV</button><button id="export-json" class="button secondary" type="button" disabled>导出 JSON</button><button id="report-pdf" class="button primary" type="button" disabled>一页式 PDF 报告</button><button id="export-image" class="button secondary" type="button" disabled>保存观察画面</button><details class="export-more"><summary>更多</summary><button id="export-replay-capture" class="button secondary" type="button" title="真实草莓成熟度推理成功且具备可核验模型来源时可用；输出待审核素材，不能直接播放" disabled>导出待审回放素材</button><small id="export-replay-status" role="status" aria-live="polite"></small></details></div></div>
+        </header>
+        <section id="pc-review" class="pc-sheet" hidden aria-label="整段巡检复核">
+          <header><h3>整段巡检 · 逐果复核</h3><nav id="pc-downloads" aria-label="巡检文件"></nav></header>
+          <p id="pc-review-note"></p>
+          <div id="pc-formal" hidden>
+            <div class="pc-actions" id="pc-queue">
+              <h4>复核事件</h4>
+              <select id="pc-events" aria-label="复核事件"></select>
+              <span id="pc-shots" aria-label="原帧证据"></span>
+              <select id="pc-verdict" aria-label="事件处理方式">
+                <option value="defer">稍后复核</option><option value="keep">保留原判</option>
+                <option value="raise">列为重点</option><option value="ignore">忽略事件</option><option value="reopen">重新打开</option>
+              </select>
+              <button type="button" id="pc-save-event" class="button secondary">预览处理</button>
+            </div>
+            <p id="pc-evidence"></p>
+            <div class="pc-actions">
+              <h4>正式回放</h4>
+              <label>正式果号 <input id="pc-number" type="number" min="1" step="1" placeholder="果号"></label>
+              <button type="button" id="pc-find" class="text-button">查找果实</button>
+              <label>原帧 <input id="pc-index" type="number" min="0" step="1" value="0"></label>
+              <button type="button" id="pc-jump" class="text-button">定位原帧</button>
+              <span id="pc-position" role="status"></span>
+              <button type="button" id="pc-refresh" class="text-button">刷新版本</button>
+            </div>
+          </div>
+          <div class="pc-actions">
+            <select id="pc-entity" aria-label="选择巡检果实"></select>
+            <button type="button" class="text-button" id="pc-locate">定位观测</button>
+            <select id="pc-change" aria-label="逐果修订类型"><option value="restore">确认纳入</option><option value="exclude">移出统计</option><option value="0">改为未成熟果</option><option value="1">改为转色果</option><option value="2">改为成熟果</option><option value="merge">合并同果</option><option value="unmerge">拆分合并组</option><option value="split">按原帧拆分</option><option value="side">修订码体黑边 (mm)</option><option value="ruler">手工标尺 (mm)</option><option value="auto">清除手工标尺</option><option value="undo">撤销上次修订</option></select>
+            <select id="pc-other" aria-label="合并另一个实体" hidden></select>
+            <input id="pc-value" type="number" step="any" aria-label="原始帧号或实测黑边长度" hidden>
+            <input id="pc-reason" type="text" maxlength="300" aria-label="巡检修订备注" placeholder="修订原因（可选）">
+            <button type="button" class="button secondary" id="pc-apply">预览修订</button>
+          </div>
+          <div id="pc-ruler" hidden>
+            <div class="pc-actions">
+              <label>量测帧 <select id="pc-measure-frame"></select></label>
+              <label><input type="checkbox" id="pc-segment"> 同段邻近观测共用标尺</label>
+              <button type="button" id="pc-reset" class="text-button">重新选点</button>
+              <span id="pc-distance"></span>
+            </div>
+            <p>请在同一深度的已知长度参照物两端各点一次，在上方输入实测距离（毫米）。两点至少相隔 6 个原图像素。手工标尺只支持参考估重。</p>
+            <canvas id="pc-ruler-image" width="1920" height="1080" aria-label="标尺端点选择"></canvas>
+          </div>
+          <p id="pc-revision-status" role="status"></p>
+        </section>
+        <div class="review-work-grid">
+          <section class="review-frames-rail" aria-labelledby="review-frames-title"><div class="review-rail-heading"><h3 id="review-frames-title">关键帧 · 复核记录</h3><small id="review-current-caption">尚无采样记录</small></div><p id="review-frame-empty" class="review-empty-note">完成分析后，在此选择需要复核的采样画面。</p><div id="review-frame-list" class="review-frame-list" aria-label="选择对应时间点"></div></section>
+          <div class="details review-result-rail">
+            <div class="review-rail-heading detail-heading"><h3>观察画面与识别结果</h3><span id="detail-state">尚未分析</span></div>
+            <div class="review-preview-tools"><div role="group" aria-label="复核画面显示"><button id="review-show-source" class="text-button" type="button" aria-pressed="true" disabled>原始画面</button><button id="review-preview-result" class="text-button" type="button" aria-pressed="false" disabled>识别叠加</button></div><button id="review-goto-viewer" class="quiet-link" type="button" disabled>前往观察窗 ↗</button></div>
+            <figure class="review-preview"><div class="review-preview-stage"><img id="review-preview-image" alt="当前复核帧原始影像" hidden><canvas id="review-preview-live" hidden aria-label="当前原始影像预览"></canvas><canvas id="review-preview-overlay" hidden aria-hidden="true"></canvas><span id="review-preview-empty">待载入影像</span></div><figcaption id="review-preview-caption" role="status">导入之后显示实际原始影像；不生成识别结果。</figcaption></figure>
+            <p id="result-warning" class="result-warning" role="status" hidden></p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">果实</th><th scope="col">检测置信度</th><th scope="col">成熟类别与置信度</th><th scope="col">几何 / 尺寸</th><th scope="col">复核</th></tr></thead><tbody id="object-rows"><tr><td colspan="5" class="empty-cell">打开影像后，查看实际果实结果。</td></tr></tbody></table></div>
+            <div id="marker-details" class="marker-details" hidden></div>
+            <details class="result-notes" id="result-notes" hidden><summary>结果说明</summary><p id="result-diagnostics" class="diagnostics"></p></details>
+          </div>
+          <section class="review-action-rail" aria-label="人工复核与处理">
+            <div class="manual-review" aria-label="误检与漏检复核">
+              <div class="manual-review-heading"><div><h3>人工复核</h3><span id="review-summary" role="status">选中关键帧后录入。</span></div><label>帧复核状态 <select id="review-status-select" disabled><option value="pending">待复核</option><option value="reviewed">已复核</option><option value="issues">存在问题</option></select></label></div>
+              <div id="review-instance-actions" class="review-instance-actions"><strong id="review-instance-current">选择果实后复核</strong><label>实例决定<select id="review-instance-decision" disabled></select></label><label>人工成熟度修正<select id="review-instance-correction" disabled></select></label></div>
+              <div class="manual-notes"><label>漏检记录<textarea id="review-missed-notes" rows="2" placeholder="描述缺失果实的位置、成熟度与核对依据" disabled></textarea></label><label>其他复核备注<textarea id="review-frame-notes" rows="2" placeholder="遮挡、画面、误检证据等" disabled></textarea></label></div>
+              <small>人工确认、忽略及类别修正均独立于模型结果一同导出。</small>
+            </div>
+            <section class="review-queue-section" aria-labelledby="review-queue-title"><div class="review-queue-heading"><div><h3 id="review-queue-title">疑似样本</h3><span id="review-queue-count">尚无真实待核样本</span></div><label>低分阈值 % <input id="review-confidence-threshold" type="number" min="0" max="100" step="5" value="60"></label><label>筛选 <select id="review-queue-filter"><option value="all">全部样本</option><option value="low">低置信度</option><option value="missed">疑似漏检</option><option value="false">疑似误检</option></select></label></div><p class="review-queue-explain">低分阈值仅用于人工筛查；疑似漏检、误检需人工标记，不视为算法判断。</p><p id="review-queue-empty" class="review-queue-empty">完成真实果实分析后，待核样本将在此显示。</p><div id="review-queue" class="review-queue" aria-label="待复核样本"></div></section>
+          </section>
+        </div>
+      </section>
+    </div>
+    <section class="module-view yield-view" data-dashboard-section="yield" hidden aria-labelledby="yield-title">
+      <div class="module-mast"><div><span class="eyebrow">YIELD · 观测与量测</span><h2 id="yield-title">产量估算</h2><p>单株、每层与棚室产量 · 实测依据与短期采收量</p></div><button type="button" class="button secondary demo-toggle" id="yield-demo-toggle" aria-pressed="false">查看演示数据</button></div>
+      <section id="v7-yield" class="v7-work" aria-label="观测与巡检量测" hidden></section>
+      <details class="pc-sheet" id="pc-manual" hidden>
+        <summary>实测单果估重 · R18</summary>
+        <form class="pc-actions" id="pc-estimate">
+          <label>短轴 (mm) <input id="pc-short" type="number" min="0.01" max="1000" step="any" required></label>
+          <label>长轴 (mm) <input id="pc-long" type="number" min="0.01" max="1000" step="any" required></label>
+          <label><input id="pc-complete" type="checkbox" required> 同一完整果实的实测值</label>
+          <label><input id="pc-green" type="checkbox"> 未成熟</label>
+          <button type="submit" class="button secondary">计算单果重量</button>
+        </form>
+        <p id="pc-estimate-answer" role="status">手工实测单独计算，超出标定范围时不出重量。结果不计入视频巡检或产量。</p>
+      </details>
+      <section class="yield-overview dash-surface yield-ledger" aria-label="产量关键结果">
+        <div class="yield-lead"><span class="module-chip pending">真实模式 · 产量模型待接入</span><h3>单株预计重量</h3><div class="yield-primary-value"><strong class="pending-value">待估算</strong><span>g / 株</span></div><div class="yield-weight-line"><span>单果重量区间</span><strong id="yield-single-fruit-weight">待接入</strong></div><p>需单株独立果数与经验证的单果重量估计。</p></div>
+        <div class="yield-secondary"><div class="yield-scope-heading"><h3>空间产量</h3><small>按实际植株关联汇总</small></div><div class="yield-scopes yield-aggregate"><div><small>每层预计产量</small><strong class="pending-value">待估算</strong><span class="value-unit">kg / 层</span></div><div><small>每栋棚预计产量</small><strong class="pending-value">待估算</strong><span class="value-unit">kg / 棚</span></div></div></div>
+        <div class="yield-secondary yield-harvest-section"><div class="yield-scope-heading"><h3>采收时间窗</h3><small>当前与未来分别计算</small></div><div class="yield-harvest"><div><span class="yield-horizon current"></span><small>当前可采收量</small><strong class="pending-value">待估算</strong><span>当前 · kg</span></div><div><span class="yield-horizon future"></span><small>未来预计上市量</small><strong class="pending-value">待预测</strong><span>7–14 天 · kg</span></div></div></div>
+      </section>
+      <section id="yield-demo-content" class="demo-content dash-surface" hidden aria-label="模拟演示"><div class="dash-heading"><div><span class="module-chip demo-chip">演示数据 · 非模型预测</span><h3>假设场景 · 产量估算</h3></div></div><div id="yield-demo-summary"></div><div id="yield-demo-assumptions"></div></section>
+      <section class="yield-archive" aria-labelledby="reference-title">
+        <div class="dash-heading yield-archive-heading"><div><span class="eyebrow">MEASUREMENT ARCHIVE</span><h3 id="reference-title">企业单果实测分布</h3></div><span class="module-chip pending">原始记录 · 待核对 · 非模型预测</span></div>
+        <div class="archive-chart-grid">
+          <section class="archive-chart" aria-label="实测果实尺寸"><div class="archive-chart-heading"><h4>单果尺寸频数分布</h4><strong id="yield-reference-size">待读取</strong></div><div id="reference-size-chart" class="dash-chart-host reference-chart-host"><div class="dashboard-empty"><strong class="dashboard-empty-title">等待档案读取</strong><span>仅展示已记录的尺寸方向。</span></div></div><p id="reference-size-detail" class="chart-sample-detail" role="status" aria-live="polite">悬停查看 · 点击柱固定实测样本</p><small class="measurement-caution">方向1/2 样本频数 · 尺寸方向待确认｜成熟度未接入时单列未知类</small></section>
+          <section class="archive-chart" aria-label="实测果实重量"><div class="archive-chart-heading"><h4>企业实测重量对照</h4><strong id="yield-reference-weight">待读取</strong></div><div id="reference-chart" class="dash-chart-host reference-chart-host"><div class="dashboard-empty"><strong class="dashboard-empty-title">等待档案读取</strong><span>仅展示已记录的称重数据。</span></div></div><p id="reference-weight-detail" class="chart-sample-detail" role="status" aria-live="polite">悬停查看 · 点击散点固定实测样本</p><small class="measurement-caution">企业原始样本 · 未经可靠关联，不拟合回归曲线</small></section>
+        </div>
+        <section class="reference-selected-record" aria-label="当前查看的企业实测样本" aria-live="polite">
+          <div class="reference-selection-heading"><small id="reference-selected-state">请选择图表中的实测样本</small><strong id="reference-selected-id">等待选择</strong><span id="reference-selected-note">实测日期未提供</span></div>
+          <dl class="reference-selection-values">
+            <div><dt>方向 1</dt><dd id="reference-selected-d1">未记录</dd></div>
+            <div><dt>方向 2</dt><dd id="reference-selected-d2">未记录</dd></div>
+            <div><dt>实测果重</dt><dd id="reference-selected-weight">未记录</dd></div>
+            <div><dt>成熟度原记录</dt><dd id="reference-selected-maturity">未分类</dd></div>
+            <div><dt>视频单果关联</dt><dd id="reference-selected-link">待选择</dd></div>
+            <div><dt>实测审核</dt><dd id="reference-selected-status">待核对</dd></div>
+          </dl>
+        </section>
+        <p id="reference-summary" class="dash-caption archive-summary">正在读取企业实测整理记录。</p>
+      </section>
+      <section class="yield-evidence-summary yield-calculation" aria-labelledby="yield-calculation-title"><div class="yield-calculation-heading"><h3 id="yield-calculation-title">完整计算链路</h3><small id="yield-calculation-summary">各环节依据待读取 · 本帧检测数不等于整株产量</small></div><ol class="calculation-flow"><li><span>01 · SEGMENT</span><strong>果实分割</strong><b class="calculation-mark" id="yield-calculation-mark-1">未接入</b><small id="yield-calculation-status-1">草莓分割待接入</small></li><li><span>02 · MEASURE</span><strong>尺寸估算</strong><b class="calculation-mark" id="yield-calculation-mark-2">待验证</b><small id="yield-calculation-status-2">物理尺度待接入</small></li><li><span>03 · CALIBRATE</span><strong>企业标定关联</strong><b class="calculation-mark" id="yield-calculation-mark-3">待验证</b><small id="yield-calculation-status-3">经验证实测配对待接入</small></li><li><span>04 · ESTIMATE</span><strong>单果重量估算</strong><b class="calculation-mark" id="yield-calculation-mark-4">未接入</b><small id="yield-calculation-status-4">重量模型待接入</small></li><li><span>05 · AGGREGATE</span><strong>单株及棚级汇总</strong><b class="calculation-mark" id="yield-calculation-mark-5">未接入</b><small id="yield-calculation-status-5">独立果数与植株关系待接入</small></li></ol></section>
+      <details class="technical-basis" id="v7-ledger" hidden><summary><strong>巡检实体、标定依据与估重范围</strong></summary>
+        <section id="pc-yield" class="pc-sheet" hidden aria-label="整段巡检估重"></section>
+      </details>
+      <details class="technical-basis yield-technical"><summary><strong>模型量测、原始实测与技术依据</strong><span>当前返回字段、独立果实、档案明细</span></summary>
+        <section class="dash-surface model-measurement" aria-labelledby="model-measurement-title">
+          <div class="dash-heading"><div><span class="eyebrow">模型返回</span><h3 id="model-measurement-title">本帧几何与尺寸</h3></div><span class="module-chip">真实输出</span></div>
+          <div hidden class="specimen-watermark" aria-hidden="true"><svg viewBox="0 0 130 144" fill="none"><path d="M65 27C44 16 15 25 18 56c3 30 30 62 47 76 17-14 44-46 47-76 3-31-26-40-47-29Z" fill="#dae4c9" fill-opacity=".36" stroke="#7f9968" stroke-width="1.1"/><path d="m65 29-20-17-11 14 25 10-7 14 13-9 13 9-7-14 25-10-11-14-20 17ZM65 29c-1-13 3-21 10-25M6 23v109m-4-105 4-4 4 4m-8 101 4 4 4-4M21 139h88m-84-4-4 4 4 4m80-8 4 4-4 4" stroke="#7f9968" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#a0aa86" stroke-width="1.2" stroke-linecap="round"><path d="m45 53 2 5m17-9v5m19-1-2 5m-26 18 1 5m23-7-1 5m-13 19v5"/></g></svg></div>
+          <p id="phenotype-summary" class="dash-caption">尚无可用的草莓模型量测结果。</p><div id="phenotype-measurements" class="module-data-host"><div class="dashboard-empty"><strong class="dashboard-empty-title">等待影像分析</strong><span>实际量测字段与单位将在此呈现。</span></div></div>
+        </section>
+<div class="module-grid yield-grid">
+        <section class="dash-surface" aria-labelledby="yield-frame-title"><div class="dash-heading"><div><span class="eyebrow">本帧观测</span><h3 id="yield-frame-title">可见果实与成熟分类</h3></div><span class="module-chip">独立帧</span></div><div id="yield-frame-summary" class="module-data-host"><div class="dashboard-empty"><strong class="dashboard-empty-title">等待真实草莓实例</strong><span>不将码牌或跨帧重复果实计为产量。</span></div></div></section>
+        <section class="dash-surface" aria-labelledby="yield-series-title"><div class="dash-heading"><div><span class="eyebrow">采样序列</span><h3 id="yield-series-title">本帧可见果实变化</h3></div><span class="module-chip">非累计产量</span></div><p id="yield-series-caption" class="dash-caption">仅对具有草莓检测能力的真实采样帧绘制。</p><div id="yield-series" class="dash-chart-host yield-chart-host"><div class="dashboard-empty"><span class="empty-branch" aria-hidden="true"></span><strong class="dashboard-empty-title">等待观测数据</strong><span>尚无法绘制果实数量轨迹。</span></div></div></section>
+        <section class="dash-surface yield-conditions" aria-labelledby="yield-conditions-title"><div class="dash-heading"><div><span class="eyebrow">评估模型的接入条件</span><h3 id="yield-conditions-title">从计数到采收量</h3></div></div><div class="gate-grid"><article><span class="gate-index">01</span><strong>独立果实数量</strong><span class="gate-state">未接入</span><p>跨帧身份追踪、去重、可见性验证。</p></article><article><span class="gate-index">02</span><strong>单果重量</strong><span class="gate-state">未接入</span><p>同果实测对应与验证过的重量回归。</p></article><article><span class="gate-index">03</span><strong>单株 / 每层 / 每栋棚</strong><span class="gate-state">未接入</span><p>植株关联、采收实际记录和统计口径。</p></article></div><p id="yield-reference-summary" class="dash-caption">企业实测样本仅作校准档案，不代表总体产量。</p></section>
+      </div>
+<div class="module-grid phenotype-grid">        <section class="dash-surface reference-table" aria-labelledby="reference-table-title">
+          <div class="dash-heading"><div><span class="eyebrow">实测档案</span><h3 id="reference-table-title">企业实测记录（待核对）</h3></div><span class="module-chip">单位据原表</span></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">记录编号</th><th scope="col">尺寸方向 1 / cm</th><th scope="col">尺寸方向 2 / cm</th><th scope="col">果重 / g</th><th scope="col">糖度原值（单位待确认）</th><th scope="col">核对状态</th></tr></thead><tbody id="reference-records"><tr><td colspan="6" class="empty-cell">等待读取企业实测记录。</td></tr></tbody></table></div>
+        </section>
+        <section class="dash-surface calibration-notes" aria-labelledby="calibration-title"><div class="dash-heading"><div><span class="eyebrow">方法与边界</span><h3 id="calibration-title">量测校准</h3></div></div><ol class="method-list"><li><strong>可见像素面积</strong><span>依据模型掩膜及输入图像，单位为 px²。</span></li><li><strong>物理尺寸</strong><span>需标定尺度、相机条件和经过验证的测量方法。</span></li><li><strong>果重回归</strong><span>需单果关联、独立称重数据及模型验证。</span></li><li><strong>糖度估计</strong><span>未接入；实测原值的单位待确认，不作为预测。</span></li></ol></section>
+      </div></details>
+    </section>
+    <section class="module-view prediction-view" data-dashboard-section="prediction" hidden aria-labelledby="prediction-title">
+      <div class="module-mast"><div><span class="eyebrow">FORECAST · 时序研究</span><h2 id="prediction-title">生长预测</h2><p>单果成熟状态与未来 14 天采收预测</p></div><button type="button" class="button secondary demo-toggle" id="prediction-demo-toggle" aria-pressed="false">查看演示数据</button></div>
+      <section id="v7-prospect" class="v7-work" hidden></section>
+      <section id="pc-projection" class="pc-sheet" hidden aria-label="巡检成熟分布与条件估重">
+        <div class="pc-actions"><h3>逐果达熟概率</h3><select id="pc-fruit" aria-label="选择预测果实"></select></div>
+        <div id="pc-fruit-forecast"></div>
+        <header><h3 id="pc-forecast-title">首次达熟分布</h3><div class="range-controls"><button type="button" class="button secondary" data-pc-range="7">7 天</button><button type="button" class="button secondary" data-pc-range="14">14 天</button></div></header>
+        <div id="v7-periods" class="v7-work"></div>
+        <div id="pc-plots"></div>
+        <p id="pc-basis"></p>
+      </section>
+      <section id="prediction-real-hero" class="forecast-hero" aria-labelledby="single-growth-title">
+        <div class="forecast-hero-heading"><div><span class="eyebrow">SINGLE FRUIT · 单果时序</span><h3 id="single-growth-title">单果观测及未来状态</h3></div><span class="module-chip pending">真实预测待接入</span></div>
+        <ol class="single-fruit-timeline growth-timeline">
+          <li class="growth-current"><div class="growth-observation-visual"><div class="growth-photo" aria-label="当前观测影像"><svg class="growth-no-photo" viewBox="0 0 32 32" aria-hidden="true" fill="none"><path d="M5 7h22v18H5zM5 22l6-6 5 5 4-4 7 7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="21" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/></svg><span class="growth-no-photo">暂无实际观测影像</span><img id="prediction-observation-preview" hidden alt="当前观测场景，尚无单果关联"><img id="prediction-current-preview" hidden alt="当前已选帧的实际果实局部图"><small id="prediction-observation-label" hidden></small></div><small class="growth-photo-caption">当前影像 · 不代表跨日关联</small><dl class="growth-photo-evidence"><div><dt>身份关联</dt><dd id="prediction-current-identity">待接入</dd></div><div><dt>历史记录</dt><dd id="prediction-current-history">暂无</dd></div><div><dt>数据来源</dt><dd id="prediction-current-source">待观测</dd></div></dl></div><div class="growth-node-info"><span class="timeline-date">当前观测 <em>T0</em></span><strong id="prediction-current-observation">等待单果观测</strong><dl class="growth-fields"><div><dt>成熟度</dt><dd id="prediction-current-maturity">待识别</dd></div><div><dt>观测时间</dt><dd id="prediction-current-date">待观测</dd></div><div><dt>物理尺寸</dt><dd id="prediction-current-size">待计算</dd></div><div><dt>估计果重</dt><dd id="prediction-current-weight">待计算</dd></div><div><dt>预计成熟日期</dt><dd>待预测</dd></div></dl></div></li>
+          <li class="growth-future"><span class="timeline-date">7 天后 <em>D+7</em></span><div class="future-state"><strong>预测未接入</strong><small> T0 之后 7 天</small></div><dl class="growth-fields"><div><dt>成熟度</dt><dd>未提供</dd></div><div><dt>物理尺寸 / 变化</dt><dd>待计算</dd></div><div><dt>果重 / 变化</dt><dd>待计算</dd></div><div><dt>预计成熟日期</dt><dd>待预测</dd></div></dl><p class="future-evidence">需同果实连续观测及已验证模型；不生成未来图像。</p></li>
+          <li class="growth-future"><span class="timeline-date">14 天后 <em>D+14</em></span><div class="future-state"><strong>预测未接入</strong><small> T0 之后 14 天</small></div><dl class="growth-fields"><div><dt>成熟度</dt><dd>未提供</dd></div><div><dt>物理尺寸 / 变化</dt><dd>待计算</dd></div><div><dt>果重 / 变化</dt><dd>待计算</dd></div><div><dt>预计成熟日期</dt><dd>待预测</dd></div></dl><p class="future-evidence">需真实预测时序及证据区间；不以不同果实图片替代。</p></li>
+        </ol>
+        <div class="prediction-hero-foot"><span>仅当前真实影像可用；未来状态必须由同果关联与经过验证的预测模型提供。</span><small id="prediction-timeline-basis">尚无带身份的连续观测，未来节点仅表示相对时间。</small></div>
+      </section>
+      <section id="prediction-real-trend" class="forecast-trend-result dash-surface" aria-label="未来7或14天趋势">
+        <div class="trend-heading"><div><span class="eyebrow">FORECAST · 时序趋势</span><h3><span id="prediction-real-horizon">未来 14 天</span>成熟与上市量趋势</h3></div><div class="forecast-range"><span class="module-chip pending">预测待接入</span><div class="range-controls" role="group" aria-label="真实预测时间范围"><button type="button" class="button secondary" data-real-prediction-range="7" aria-pressed="false">7 天</button><button type="button" class="button secondary" data-real-prediction-range="14" aria-pressed="true">14 天</button></div></div></div>
+        <div class="forecast-trend-pair"><section class="forecast-trend-chart"><div class="forecast-trend-heading"><h4>成熟果数量 <small>个</small></h4><strong><span id="prediction-mature-horizon">14 天累计成熟果</span> · 待预测</strong></div><div id="prediction-real-mature-chart" class="dash-chart-host"><div class="dashboard-empty"><strong>等待真实预测</strong><span>暂无曲线</span></div></div></section><section class="forecast-trend-chart"><div class="forecast-trend-heading"><h4>预计上市量 <small>kg</small></h4><strong><span id="prediction-harvest-horizon">14 天累计预计上市量</span> · 待预测</strong></div><div id="prediction-real-harvest-chart" class="dash-chart-host"><div class="dashboard-empty"><strong>等待真实预测</strong><span>暂无曲线</span></div></div></section></div><p class="prediction-interval-note" id="prediction-interval-status">预测区间与数据可信状态：缺少经验证模型，暂无可信区间。</p>
+      </section>
+      <section id="prediction-demo-content" class="demo-content dash-surface" hidden aria-label="预测模拟演示"><div class="dash-heading"><div><span class="module-chip demo-chip">演示数据 · 非模型预测</span><h3>假设场景 · 生长模拟</h3></div><div class="range-controls" role="group" aria-label="模拟预测时间范围"><button type="button" class="button secondary" data-prediction-range="7" aria-pressed="false">7 天</button><button type="button" class="button secondary" data-prediction-range="14" aria-pressed="true">14 天</button></div></div><div id="prediction-demo-states"></div><div class="prediction-demo-grid"><div id="prediction-demo-count-chart" class="dash-chart-host"></div><div id="prediction-demo-chart" class="dash-chart-host"></div><div id="prediction-demo-summary"></div></div></section>
+<details class="technical-basis prediction-technical"><summary><strong>预测技术依据</strong><span>观测、关联、验证、预测 · 接入条件</span></summary><div class="module-grid prediction-grid">
+        <section class="dash-surface prediction-process" aria-labelledby="process-title"><div class="dash-heading"><div><span class="eyebrow">预测路线</span><h3 id="process-title">从生长证据到预测结果</h3></div></div><ol class="forecast-pipeline"><li><span class="forecast-seed seed-a" aria-hidden="true"></span><strong>观测</strong><small>影像、成熟类别与表型数据</small></li><li><span class="forecast-seed seed-b" aria-hidden="true"></span><strong>关联</strong><small>同果时序、环境及实测记录</small></li><li><span class="forecast-seed seed-c" aria-hidden="true"></span><strong>验证</strong><small>独立样本、误差与适用范围</small></li><li><span class="forecast-seed seed-d" aria-hidden="true"></span><strong>预测</strong><small>成熟、采收与产量目标</small></li></ol><p class="dash-caption">示意科研流程，并非预测输出或运行完成状态。</p></section>
+        <section class="dash-surface prediction-readiness" aria-labelledby="readiness-title"><div class="dash-heading"><div><span class="eyebrow">数据准备度</span><h3 id="readiness-title">当前研究证据</h3></div></div><div id="prediction-readiness" class="module-data-host"><div class="dashboard-empty"><strong class="dashboard-empty-title">待读取当前会话</strong><span>仅根据实际影像、帧记录和实测档案判断。</span></div></div></section>
+        <section class="dash-surface prediction-targets" aria-labelledby="target-title"><div class="dash-heading"><div><span class="eyebrow">拟接入输出</span><h3 id="target-title">目标与必要条件</h3></div></div><div class="target-list"><article><span class="target-dot green"></span><div><strong>成熟时间</strong><p>需要同一果实的连续成熟记录及可靠标签。</p></div><span class="gate-state">未接入</span></article><article><span class="target-dot rose"></span><div><strong>采收期与果重</strong><p>需要连续生长量测、实际采收和称重记录。</p></div><span class="gate-state">未接入</span></article><article><span class="target-dot gold"></span><div><strong>未来产量</strong><p>需要独立果实数、植株关联和收获验证。</p></div><span class="gate-state">未接入</span></article></div></section>
+      </div></details>
+    </section>
+    <footer class="page-footer"><span>草莓植物工厂产量预测系统 · 轻量化研究演示</span><span>仅本机运行 · 观测与预测数据来源分离</span></footer>
+  </main>
+</body>
+</html>
+
+
+
+
+

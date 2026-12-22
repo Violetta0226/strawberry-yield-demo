@@ -1,0 +1,4 @@
+# Optional: the input/preview shell itself uses only Python's standard library.
+numpy>=2.0,<3
+opencv-contrib-python>=4.10,<6
+Pillow>=10,<13

@@ -1,0 +1,81 @@
+/* PC SDK controls follow the observation sheet's existing type and palette. */
+#pc-mode, #pc-source {display:grid; gap:6px; min-width:0; margin:8px 0}
+#pc-source button {text-align:left; justify-self:start; padding:0; font-size:13px; color:var(--accent-strong)}
+#pc-mode label {display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px;align-items:center;font-size:13px;color:var(--heading)}
+#pc-mode #pc-day-label {grid-template-columns:1fr;gap:3px}
+#pc-mode :is(input,select), .pc-actions :is(input,select) {
+  border:1px solid var(--r6-control-border); background:var(--r6-control); color:var(--r6-control-ink);
+  padding:5px 8px; font:14px/1.4 var(--body-font); border-radius:5px; min-height:34px; min-width:0; max-width:100%;
+}
+#pc-status, #pc-origin {font-size:13px;line-height:1.5;color:var(--accent-strong);overflow-wrap:anywhere}
+#pc-origin:empty {display:none}
+#pc-status {margin-block:7px 3px}
+#pc-origin {color:var(--heading);font-weight:bold}
+.pc-sheet {grid-column:1/-1; color:var(--heading);padding:12px 0 18px;margin:4px 0 14px; border-block:1px solid var(--r5-rule); min-width:0}
+.pc-sheet header,.pc-actions,#pc-downloads {display:flex;align-items:center;gap:10px 20px; flex-wrap:wrap}
+.pc-sheet header {justify-content:space-between; margin-bottom:12px}
+.pc-sheet h3,.pc-sheet h4 {margin:0;line-height:1.4}
+.pc-sheet h3 {font-size:20px}
+.pc-sheet h4 {font-size:16px}
+.pc-sheet p,.pc-sheet small,.pc-sheet header span {font-size:14px;line-height:1.5;color:var(--muted);margin:6px 0}
+.pc-sheet .pc-actions {gap:10px;margin-top:14px}
+#pc-downloads a {color:var(--accent-strong);text-underline-offset:5px;font-size:14px}
+#pc-value {width:120px}
+#pc-review #pc-reason {flex:1 1 200px;width:auto;min-width:140px;max-width:480px}
+#pc-review .pc-actions :is(button,select){width:auto;max-width:100%}
+#pc-review #pc-apply {flex:none}
+.pc-actions :is(select,input) {width:auto}
+.pc-actions input[type="number"] {width:110px}
+.pc-actions input[type="checkbox"] {min-height:0;vertical-align:middle}
+.pc-sheet summary {font-size:16px;font-weight:bold;color:var(--accent-strong);cursor:pointer}
+#pc-manual {padding-block:12px}
+.pc-sheet .pc-actions select {width:auto;flex:0 1 auto;min-width:150px}
+#pc-estimate-answer strong {color:var(--heading);font-size:19px}
+.fruit-detail-grid dd small {display:block;line-height:1.35}
+html[data-inspected] #fruit-inspector:not([hidden]) ~ .observation-block {display:none}
+.pc-plot .pc-data-note {margin:0}
+#pc-source:has(#pc-origin:empty) {margin-bottom:4px}
+#pc-revision-status:empty {display:none}
+#pc-ruler-image {display:block;width:min(100%,960px);height:auto;cursor:crosshair}
+#pc-review {padding-inline:4px}
+.pc-metrics, #pc-plots, #pc-fruit-forecast {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:start;padding:8px 0}
+.pc-metric {display:grid;gap:3px;font-size:15px}
+.pc-metric strong {font:700 clamp(20px,1.6vw,30px)/1.3 var(--body-font);color:var(--heading)}
+.pc-metric small {margin:0;font-size:13px}
+.pc-table {overflow:auto;max-height:263px;margin-top:14px}
+.pc-table table {width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+.pc-table :is(th,td) {padding:10px 8px;text-align:left;border-block-end:1px solid var(--r5-rule);color:var(--heading)}
+.pc-table th {position:sticky;top:0;background:var(--r6-control);z-index:1}
+#pc-plots {grid-template-columns:repeat(2,minmax(0,1fr));margin-block:10px;padding-block:16px;border-block:1px solid var(--r5-rule)}
+.pc-plot+.pc-plot {border-inline-start:1px solid var(--r5-rule);padding-left:24px}
+.pc-plot .pc-data-note {padding-block:24px;max-width:32em;font-size:16px}
+.pc-plot svg.pc-chart {width:100%;height:auto;display:block;max-height:270px;aspect-ratio:560/188}
+.pc-plot svg.pc-chart text {fill:var(--heading)!important;font:13px 'Times New Roman',serif}
+.pc-plot svg.pc-chart rect {transform-origin:bottom;transform-box:fill-box;animation:pc-reveal 310ms ease-out}
+@keyframes pc-reveal {from{transform:scaleY(.1);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.pc-plot svg.pc-chart rect {animation:none}}
+#pc-fruit-forecast {grid-template-columns:minmax(260px,1.6fr) repeat(3,1fr);align-items:center;margin-top:10px}
+.pc-observed {display:flex;align-items:center;gap:12px}
+.pc-observed canvas {width:32%;max-width:128px;height:auto}
+html[data-inspected] :is(.yield-ledger,#prediction-real-hero,#prediction-real-trend,.prediction-technical,.yield-conditions,#yield-frame-summary .dashboard-data-list > :nth-last-child(2)){display:none!important}
+@media(max-width:980px){
+ .pc-metrics,#pc-fruit-forecast {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pc-plots {grid-template-columns:1fr}
+ .pc-plot+.pc-plot {border:0;padding:0}
+}
+@media(max-width:540px){.pc-metrics,#pc-fruit-forecast {grid-template-columns:1fr}}
+
+#pc-formal {border-bottom:1px solid var(--r5-rule);padding-block:0 14px;margin-bottom:12px}
+#pc-formal h4 {min-width:5em}
+#pc-formal #pc-queue {gap:10px 14px}
+#pc-formal .pc-actions label,#pc-shots {display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
+#pc-shots button,#pc-formal .text-button,#pc-review-link {font-size:14px;color:var(--accent-strong);padding:5px 2px}
+#pc-shots button {border-bottom:1px dotted currentColor;font-variant-numeric:tabular-nums}
+#pc-formal #pc-refresh {margin-left:auto}
+#pc-formal #pc-position {font-size:14px;color:var(--heading)}
+#pc-formal #pc-evidence {color:var(--heading)}
+#pc-review,#review-title {scroll-margin-top:20px}
+#pc-review #pc-downloads {gap:8px 16px}
+#pc-review #pc-downloads a {white-space:nowrap}
+#pc-review #pc-entity,#pc-projection #pc-fruit {max-width:100%}
+#pc-review #pc-events {min-width:0;max-width:min(100%,33em);text-overflow:ellipsis}

@@ -1,0 +1,176 @@
+/* Round six: one analytical workspace, not a collection of chart cards.
+   Geometry follows the product's shared content grid; local plots may fill
+   their columns instead of being clipped inside a fixed-height viewport. */
+.yield-view, .prediction-view {
+  --analysis-accent: var(--accent-strong);
+  --reference-hatch: #fffdf3;
+}
+:root[data-theme="night"] :is(.yield-view,.prediction-view) {
+  --reference-hatch: #263e33;
+}
+.yield-view .archive-chart-grid { column-gap:24px; }
+.yield-view .archive-chart+.archive-chart { padding-left:24px; }
+.yield-view .archive-chart { gap:4px; grid-template-rows:auto auto minmax(33px,auto) auto; }
+.yield-view .archive-chart-heading { min-height:26px; }
+.yield-view .archive-chart .reference-chart-host { width:100%; min-width:0; }
+.yield-view .archive-chart .dashboard-chart {
+  width:100%; height:auto; max-width:100%; max-height:none; margin:0; display:block;
+  aspect-ratio:650/232;
+}
+.yield-view .archive-chart .dashboard-chart text {
+  fill:var(--r4-chart-ink,var(--heading))!important;
+  opacity:1!important;
+}
+.yield-view .dashboard-chart :is(.histogram-bar,.reference-dot) {
+  cursor:pointer; transition:stroke 190ms ease,stroke-width 190ms ease;
+}
+.yield-view .dashboard-chart [data-related="true"] {
+  stroke:var(--analysis-accent)!important; stroke-width:2.25!important;
+  opacity:1!important;
+}
+.yield-view .dashboard-chart [aria-pressed="true"] {
+  stroke:var(--heading)!important; stroke-width:2.75!important;
+}
+.yield-view .dashboard-chart .reference-dot[data-related="true"] { r:7px; }
+.yield-view .chart-sample-detail {
+  min-height:32px; color:var(--heading); padding-top:5px; line-height:1.35;
+}
+.yield-view .measurement-caution { color:var(--muted); font-size:11.5px; line-height:1.3; }
+.reference-selected-record {
+  display:grid; grid-template-columns:minmax(145px,1.6fr) minmax(0,6fr);
+  align-items:stretch; gap:16px; min-height:0; min-width:0;
+  margin-top:12px; padding:9px 0;
+  border-block:1px solid var(--product-strong-rule);
+  background:linear-gradient(90deg,var(--product-tint),transparent 85%);
+}
+.reference-selection-heading {
+  display:grid; align-content:center; gap:2px; padding-left:8px; min-width:0;
+}
+.reference-selection-heading small { font-size:11px; color:var(--muted); }
+.reference-selection-heading strong { font:700 19px/1.2 var(--data-font); color:var(--heading); overflow-wrap:anywhere; }
+.reference-selection-heading span { font-size:11px; color:var(--muted); overflow-wrap:anywhere; }
+.reference-selection-values {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; align-items:center; margin:0; padding:0;
+}
+.reference-selection-values >div {
+  min-width:0; border-left:1px solid var(--product-rule); padding:0 10px; display:grid; align-content:center; gap:3px;
+}
+.reference-selection-values dt { font-size:11px; color:var(--muted); }
+.reference-selection-values dd { margin:0; font-size:14px; line-height:1.35; color:var(--heading); font-weight:700; overflow-wrap:anywhere; }
+.reference-selection-values >div:nth-child(-n+3) dd { font:700 18px/1.3 var(--data-font); }
+.yield-view .archive-summary { margin-top:3px; padding-top:2px; }
+.yield-view .yield-calculation-heading { align-items:baseline; justify-content:space-between; }
+.yield-view .calculation-flow { gap:16px; }
+.yield-view .calculation-flow >li { grid-template-columns:1fr; padding-top:5px; gap:3px; min-width:0; }
+.yield-view .calculation-flow >li >span { color:var(--muted); font-size:10px; }
+.yield-view .calculation-mark {
+  font-size:11.5px; line-height:1.2; align-self:start; justify-self:start;
+  color:var(--muted); font-weight:700;
+}
+.yield-view .calculation-mark::before { content:""; display:inline-block; width:6px; height:6px; margin-right:5px; border-radius:50%; background:currentColor; vertical-align:1px; }
+.yield-view .calculation-mark[data-state="available"] { color:var(--analysis-accent); }
+.yield-view .calculation-mark[data-state="unavailable"]::before { background:none; border:1px solid currentColor; }
+.yield-view .calculation-flow >li >small { min-height:0; font-size:12px; line-height:1.35; }
+
+/* Temporal evidence rather than imagined future photographs. */
+.prediction-view .forecast-hero { padding-block:9px 7px; }
+.prediction-view .growth-timeline {
+  position:relative; gap:16px; align-items:stretch;
+  background:none;
+}
+.prediction-view .growth-timeline >li { min-width:0; }
+.prediction-view .growth-timeline .timeline-date {
+  display:flex; align-items:baseline; gap:7px;
+  min-height:27px; border-bottom:1px solid var(--product-rule);
+  color:var(--heading);
+}
+.prediction-view .growth-timeline .timeline-date em {
+  color:var(--analysis-accent); font:700 15px/1.15 var(--data-font);
+  letter-spacing:.03em;
+}
+.prediction-view .growth-timeline > .growth-current {
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:start;
+}
+.prediction-view .growth-photo {
+  max-height:196px; max-width:none; aspect-ratio:16/10; width:100%;
+  background:linear-gradient(155deg,var(--product-tint),transparent);
+}
+.prediction-view .growth-photo-evidence { max-width:none; }
+.prediction-view .growth-timeline .growth-future { padding-block:0; gap:6px; align-content:start; }
+.prediction-view .future-state { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:2px 8px; padding:1px 0 4px; }
+.prediction-view .future-state strong { font:700 clamp(21px,1.8vw,30px)/1.2 var(--title-font); color:var(--heading); }
+.prediction-view .future-state small { font:12px/1.35 var(--data-font); color:var(--muted); }
+.prediction-view .future-evidence { margin:0; color:var(--muted); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.prediction-view .prediction-hero-foot {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+  gap:4px 12px; padding-top:8px; margin-top:8px; border-top:1px solid var(--product-rule);
+}
+.prediction-view .prediction-hero-foot small { color:var(--muted); font-size:12px; }
+.prediction-view .forecast-trend-chart .dash-chart-host { min-height:0; }
+.prediction-view .forecast-evidence-pending {
+  min-height:0; padding:9px 14px 11px; gap:4px;
+  display:grid; align-content:start; justify-items:start; width:100%;
+  border:0; border-left:2px solid var(--product-strong-rule);
+  background:linear-gradient(90deg,var(--product-tint),transparent 80%);
+}
+.prediction-view .forecast-evidence-target { font:700 13px/1.35 var(--data-font); color:var(--analysis-accent); }
+.prediction-view .forecast-evidence-pending >strong { font:700 21px/1.3 var(--title-font); color:var(--heading); }
+.prediction-view .forecast-evidence-note { margin:0; font-size:12px; color:var(--muted); line-height:1.4; }
+.forecast-requirements { display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; }
+
+/* Preserve selected horizon and simulation toggle states after the shared
+   day/night palette has supplied the base secondary-button appearance. */
+.module-view .range-controls .button[aria-pressed="true"],
+.module-view .demo-toggle[aria-pressed="true"] {
+  color:var(--button-text);background-color:var(--button);border-color:var(--r6-focus,var(--accent));box-shadow:none;
+}
+.module-view .range-controls .button[aria-pressed="true"]:hover,
+.module-view .demo-toggle[aria-pressed="true"]:hover {background-color:var(--button-hover);color:var(--button-text)}
+.forecast-requirement { font-size:11.5px; color:var(--heading); white-space:normal; }
+.forecast-requirement::before { content:""; display:inline-block; width:5px; height:5px; border:1px solid var(--muted); border-radius:50%; vertical-align:1px; margin-right:5px; }
+.prediction-view .prediction-demo-grid .dashboard-chart { max-height:none; height:auto; width:100%; }
+.prediction-view .prediction-demo-grid #prediction-demo-summary .dashboard-data-list { gap:6px; }
+
+@media(min-width:1081px) and (max-width:1599px){
+  .yield-view,.prediction-view { row-gap:10px; }
+  .yield-view .yield-ledger { padding-block:7px; }
+  .yield-view .archive-chart-grid { column-gap:16px; }
+  .yield-view .archive-chart+.archive-chart { padding-left:16px; }
+  .reference-selected-record { gap:8px; margin-top:6px; padding:6px 0; }
+  .reference-selection-values >div { padding-inline:7px; }
+  .reference-selection-values dd { font-size:12px; }
+  .reference-selection-values >div:nth-child(-n+3) dd { font-size:16px; }
+  .reference-selection-heading strong { font-size:17px; }
+  .prediction-view .growth-photo { max-height:174px; }
+}
+@media(max-width:1080px){
+  .reference-selected-record { grid-template-columns:minmax(120px,1fr) minmax(0,3.2fr); }
+  .reference-selection-values { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:8px; }
+  .prediction-view .growth-timeline { background:none; }
+  .prediction-view .growth-timeline>.growth-current { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .prediction-view .growth-timeline .growth-future { padding-block:9px 0; }
+  .prediction-view .growth-photo { max-height:210px; }
+}
+@media(max-width:745px) {
+  .yield-view .archive-chart-grid { gap:12px; }
+  .yield-view .archive-chart+.archive-chart { padding-left:0; }
+  .reference-selected-record { grid-template-columns:1fr; gap:8px; }
+  .reference-selection-heading { padding-inline:8px; }
+  .reference-selection-values >div { padding-inline:8px; }
+  .reference-selection-values dd { font-size:12px; }
+  .reference-selection-values >div:nth-child(-n+3) dd { font-size:16px; }
+  .prediction-view .forecast-trend-chart .forecast-evidence-pending { padding:8px 10px; }
+  .prediction-view .growth-timeline > .growth-current { gap:8px; }
+  .prediction-view .growth-timeline .timeline-date em { font-size:12px; }
+  .prediction-view .growth-photo { max-height:160px; }
+}
+@media(max-width:430px) {
+  .prediction-view .growth-timeline>.growth-current { grid-template-columns:1fr; }
+  .prediction-view .growth-timeline>.growth-future { grid-column:1/-1; }
+  .prediction-view .growth-timeline>.growth-future:last-child { padding-left:0; border-left:0; }
+  .prediction-view .growth-photo { max-height:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .yield-view .dashboard-chart :is(.histogram-bar,.reference-dot) { transition:none; }
+}

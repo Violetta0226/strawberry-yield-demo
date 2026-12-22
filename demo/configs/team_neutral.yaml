@@ -1,0 +1,11 @@
+# Adapter-owned profile; vendor/configs/video1.yaml is preserved unchanged.
+# Neutral white balance has not been validated as a new-scene accuracy baseline.
+weights: weights/best.pt
+imgsz: 960
+retain_conf: 0.10
+display_conf: 0.25
+iou: 0.7
+max_det: 300
+white_balance:
+  gain_rgb: [1.0, 1.0, 1.0]
+  segments: []

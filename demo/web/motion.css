@@ -1,0 +1,86 @@
+/* Motion is a shared design layer, loaded after the visual/grid stylesheet.
+ * Only operational feedback moves; all actual displayed data remain unchanged. */
+:root {
+  --motion-duration: 240ms;
+  --motion-fast: 180ms;
+  --motion-theme: 320ms;
+  --motion-ease: cubic-bezier(.2,.75,.25,1);
+}
+
+/* Single measured indicator instead of independently fading pseudo-lines.
+ * The old static underline remains as the script-disabled fallback. */
+.nav-inner.motion-ready { position: relative; }
+.nav-inner.motion-ready > button::after { opacity: 0 !important; transform: scaleX(0) !important; }
+.nav-motion-indicator {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  width: var(--nav-indicator-width, 0px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transform: translate3d(var(--nav-indicator-x, 0px), 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-motion-indicator.is-visible { opacity: 1; }
+.nav-inner.motion-nav-live .nav-motion-indicator {
+  transition: transform 280ms var(--motion-ease), width 280ms var(--motion-ease), opacity var(--motion-fast) ease;
+}
+
+/* Retire legacy automatic module and chart animations: the bounded JS layer
+ * triggers a new transition only on a genuine navigation / data change. */
+html.motion-enhanced .module-view,
+html.motion-enhanced .demo-content,
+html.motion-enhanced .demo-content .dashboard-chart .chart-path {
+  animation: none;
+}
+
+/* Theme changes travel together, without a whole-page fade or media blinking. */
+html.motion-enhanced body {
+  transition: background-color var(--motion-theme) var(--motion-ease), color var(--motion-duration) var(--motion-ease);
+}
+html.motion-enhanced body::before,
+html.motion-enhanced body::after {
+  transition: opacity var(--motion-theme) var(--motion-ease);
+}
+html.motion-enhanced :is(.topbar, .workspace, .module-view, .panel, .dash-surface, .result-block, .technical-basis) {
+  transition: background-color var(--motion-theme) var(--motion-ease), border-color var(--motion-theme) var(--motion-ease),
+              color var(--motion-theme) var(--motion-ease), box-shadow var(--motion-duration) var(--motion-ease);
+}
+html.motion-enhanced :is(.brand h1, .brand small, .nav-inner button, .theme-switch button, .panel-heading h2, .review-heading h2,
+                       .module-mast h2, .result-heading h2, .stats-total strong, .stats-legend strong,
+                       .observed-value, .forecast-outcomes strong, .yield-scopes strong, .dashboard-data-value, .module-chip,
+                       .status-pill, .session-indicator, .model-phase, .viewer-footer) {
+  transition: color var(--motion-theme) var(--motion-ease), background-color var(--motion-theme) var(--motion-ease),
+              border-color var(--motion-theme) var(--motion-ease);
+}
+html.motion-enhanced .dashboard-chart :is(.chart-path, .chart-dot, .chart-point, .chart-grid, .chart-axis, .maturity-ring-track, text) {
+  transition: stroke var(--motion-theme) var(--motion-ease), fill var(--motion-theme) var(--motion-ease);
+}
+
+/* Delicate input and action feedback. No geometry-changing transitions. */
+html.motion-enhanced :is(.button, .frame-button, .mode-options button, .theme-switch button, .quiet-link, .text-button) {
+  transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease),
+              color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease),
+              box-shadow var(--motion-fast) var(--motion-ease);
+}
+html.motion-enhanced :is(.button, .frame-button, .mode-options button):not(:disabled):active { transform: scale(.985); }
+html.motion-enhanced :is(input, select, textarea) {
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+html.motion-enhanced progress::-webkit-progress-value { transition: width var(--motion-duration) var(--motion-ease); }
+html.motion-enhanced :is(.recognition-distribution-segment, .distribution-track > span) {
+  transition: flex-basis var(--motion-duration) var(--motion-ease), width var(--motion-duration) var(--motion-ease);
+}
+
+/* OS accessibility preference is honored both in CSS and the JS motion layer.
+ * No animation is needed for any content, status, or control to appear. */
+@media (prefers-reduced-motion: reduce) {
+  html.motion-enhanced *, html.motion-enhanced *::before, html.motion-enhanced *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.motion-enhanced { scroll-behavior: auto !important; }
+}
